@@ -14,16 +14,25 @@ export const signup = async (req, res) => {
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
-        await User.create({
+        const user = await User.create({
             firstName,
             lastName,
             email,
             password: hashedPassword,
             userName,
         });
+        
+        let token = generateToken(user._id);
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        });
 
         return res.status(201).json({
             user: { firstName, lastName, email, userName },
+            token,
         });
     } catch (error) {
         return res.status(500).json({
