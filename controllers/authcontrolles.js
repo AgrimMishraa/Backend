@@ -1,6 +1,8 @@
 import bcrypt from "bcryptjs";
 import User from "../Models/user.model.js";
+import generateToken from "../config/token.js";
 
+//-------------------------------- SIGNUP CONTROLLER -------------------------------------//
 export const signup = async (req, res) => {
     try {
         const { firstName, lastName, email, password, userName } = req.body;
@@ -22,7 +24,16 @@ export const signup = async (req, res) => {
             userName,
         });
         
-        let token = generateToken(user._id);
+        let token;
+        try{
+        token = generateToken({ id: user._id });
+        }
+        catch (error) {
+            return res.status(500).json({
+                message: "Error generating token",
+                error: error.message,
+            });
+        }
         res.cookie("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
@@ -41,3 +52,5 @@ export const signup = async (req, res) => {
         });
     }
 };
+
+//-------------------------------- LOGIN CONTROLLER -------------------------------------//
